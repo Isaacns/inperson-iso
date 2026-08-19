@@ -641,8 +641,10 @@ body{overscroll-behavior-y:contain}
 .kbcol h4{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ip-muted);margin:2px 4px 10px}
 .kbcol h4 .n{margin-left:auto;font-size:12px;color:var(--ip-faint,#7c8b9c)}
 .kbdot{width:9px;height:9px;border-radius:50%;flex:none}
-.kbcard{background:rgba(255,255,255,.04);border:1px solid var(--ip-border);border-left:3px solid var(--ip-accent);
-  border-radius:11px;padding:10px 11px;margin-bottom:9px}
+.kbcard{background:rgba(255,255,255,.04);border:1px solid var(--ip-border);
+  border-radius:11px;padding:10px 11px;margin-bottom:9px;transition:border-color .18s ease, transform .18s ease}
+.kbcard:hover{border-color:var(--ip-accent);transform:translateY(-1px)}
+@media (prefers-reduced-motion: reduce){ .kbcard{transition:none} .kbcard:hover{transform:none} }
 .kbcard .t{font-size:13px;font-weight:500;line-height:1.35}
 .kbcard .m{font-size:11px;color:var(--ip-faint,#7c8b9c);margin-top:4px}
 .kbcard .sla{display:inline-block;font-size:10px;font-weight:700;color:#E5484D;border:1px solid rgba(229,72,77,.4);border-radius:20px;padding:1px 7px;margin-top:6px}
@@ -657,7 +659,7 @@ window.ISO_CONFIG = {
   SUPABASE_URL: "https://emyjzjadmxgbtmxnzazu.supabase.co",
   SUPABASE_KEY: "sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC",
   APP_NOME: "Qualidade ISO",
-  APP_VERSAO: "v1.1.0",
+  APP_VERSAO: "v1.1.1",
   APP_URL: "https://isaacns.github.io/inperson-iso/",
   ADMIN_EMAILS: ["isaacnogueira.ti@gmail.com","isaacn.ti@outlook.com"],
   EMPRESA: { nome:"INPERSON Soluções em Tecnologia", cnpj:"30.715.367/0001-52", contato:"(71) 99168-4231", elaborador:"Isaac Nogueira / INPERSON" }
