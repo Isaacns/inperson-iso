@@ -581,12 +581,29 @@ body{overscroll-behavior-y:contain}
 .ip-authbox .logo-wrap::after{content:"";position:absolute;width:64px;height:64px;border-radius:16px;border:1px solid var(--ip-accent);animation:ip-ring 3.2s ease-out infinite;z-index:1}
 .ip-authbox{animation:ip-fadeup .5s ease}
 .ip-card{transition:box-shadow .2s ease}
-.ip-card.lift:hover{box-shadow:0 14px 38px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12)}
+.ip-card.lift{transition:box-shadow .2s ease, transform .18s ease}
+.ip-card.lift:hover{box-shadow:0 14px 38px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);transform:scale(1.006)}
 .kpi-card{animation:ip-fadeup .45s ease both}
 .kpi-card:nth-child(1){animation-delay:.02s}.kpi-card:nth-child(2){animation-delay:.08s}.kpi-card:nth-child(3){animation-delay:.14s}.kpi-card:nth-child(4){animation-delay:.2s}
 .ip-nav{transition:background .15s ease,color .15s ease,border-color .15s ease}
 .seg button{transition:background .15s ease,color .15s ease}
 .ip-install-login{width:100%;margin-top:10px;animation:ip-fadeup .4s ease}
+
+/* ---------- §20 sistemas vivos: barras "enchem" como líquido (sutil) ---------- */
+/* A barra sobe de 0 até o valor (scaleX) e um brilho translúcido flui por cima,
+   duas leituras de "fluindo" sem virar distração. Count-up dos números = Num (JS). */
+.prog i{position:relative;transform-origin:left center;animation:ip-fill .7s cubic-bezier(.22,.61,.36,1) both}
+.prog i::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.16) 50%,transparent 100%);transform:translateX(-120%);animation:ip-wave 3.4s ease-in-out infinite}
+@keyframes ip-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ip-wave{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion: reduce){
+  .prog i{animation:none;transform:none}
+  .prog i::after{display:none}
+  .kpi-card{animation:none}
+  .ip-card.lift:hover{transform:none}
+  .ip-authbox .logo-wrap img{animation:none}
+  .ip-authbox .logo-wrap::after{animation:none}
+}
 
 /* Botão Instalar app (sidebar) */
 .ip-install{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 14px;border-radius:12px;cursor:pointer;font-weight:600;font-size:13px;letter-spacing:.3px;color:var(--ip-text);background:linear-gradient(135deg,rgba(116,176,216,.20),rgba(116,176,216,.06));border:1px solid var(--ip-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:background .18s ease,box-shadow .18s ease}
@@ -640,7 +657,7 @@ window.ISO_CONFIG = {
   SUPABASE_URL: "https://emyjzjadmxgbtmxnzazu.supabase.co",
   SUPABASE_KEY: "sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC",
   APP_NOME: "Qualidade ISO",
-  APP_VERSAO: "v1.0",
+  APP_VERSAO: "v1.1.0",
   APP_URL: "https://isaacns.github.io/inperson-iso/",
   ADMIN_EMAILS: ["isaacnogueira.ti@gmail.com","isaacn.ti@outlook.com"],
   EMPRESA: { nome:"INPERSON Soluções em Tecnologia", cnpj:"30.715.367/0001-52", contato:"(71) 99168-4231", elaborador:"Isaac Nogueira / INPERSON" }
@@ -963,6 +980,31 @@ function statusInfo(st){
   return {cls:"dang",txt:"Pendente"};
 }
 function Badge(p){ return h("span",{className:cx("bdg",p.cls)},p.txt); }
+/* Num — count-up sutil (§20). Anima só a parte numérica de strings simples
+   ("85%", "R$ 1.200,00", "12"); deixa estático o que tem "/" ou não é número
+   ("3/4", "—"). Respeita prefers-reduced-motion mostrando o valor final. */
+function _reduceMotion(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function Num(p){
+  var raw = p.value==null ? "" : String(p.value);
+  var stt = useState(raw), disp=stt[0], setDisp=stt[1];
+  useEffect(function(){
+    var m = raw.match(/^(\D*?)(\d[\d.]*(?:,\d+)?)(\D*)$/);
+    if(!m || raw.indexOf("/")>=0 || _reduceMotion()){ setDisp(raw); return; }
+    var pre=m[1], numStr=m[2], suf=m[3], hasComma=numStr.indexOf(",")>=0;
+    var target=parseFloat(numStr.replace(/\./g,"").replace(",","."));
+    if(!isFinite(target)){ setDisp(raw); return; }
+    var decimals = hasComma ? (numStr.split(",")[1]||"").length : 0;
+    function fmt(v){ var s = decimals>0
+        ? v.toLocaleString("pt-BR",{minimumFractionDigits:decimals,maximumFractionDigits:decimals})
+        : Math.round(v).toLocaleString("pt-BR"); return pre+s+suf; }
+    var t0=null, dur=p.dur||700, raf=0;
+    function step(ts){ if(t0==null)t0=ts; var k=Math.min(1,(ts-t0)/dur); var e=1-Math.pow(1-k,3);
+      setDisp(k<1?fmt(target*e):raw); if(k<1) raf=requestAnimationFrame(step); }
+    raf=requestAnimationFrame(step);
+    return function(){ if(raf)cancelAnimationFrame(raf); };
+  },[raw]);
+  return h("span",null,disp);
+}
 function Field(p){ return h("div",{className:"field"}, p.label?h("label",{className:"ip-lbl"},p.label):null, p.children); }
 function InstallBtn(p){
   var d=p.deferred; if(!d) return null;
@@ -1321,7 +1363,7 @@ function Central(p){
   function cliAtraso(id){ return faturas.filter(function(f){return f.cliente_id===id&&f.status==="atrasado";}).length; }
   var carteira=clientes.filter(function(c){ return ativos.some(function(x){return x.cliente_id===c.id;}) || acomp.some(function(a){return a.cliente_id===c.id;}); });
   function abrir(id){ p.setClienteId(id); p.setView("painel"); }
-  function kcard(l,v,cor,sub){ return h("div",{className:"ip-card ip-pad",style:{flex:1,minWidth:"150px"}}, h("div",{className:"ip-sub"},l), h("div",{className:"kpi-big",style:{color:cor||"var(--ip-accent)",marginTop:"4px",fontSize:"23px"}},v), sub?h("div",{className:"ip-faint",style:{fontSize:"11px",marginTop:"2px"}},sub):null); }
+  function kcard(l,v,cor,sub){ return h("div",{className:"ip-card ip-pad",style:{flex:1,minWidth:"150px"}}, h("div",{className:"ip-sub"},l), h("div",{className:"kpi-big",style:{color:cor||"var(--ip-accent)",marginTop:"4px",fontSize:"23px"}},h(Num,{value:v})), sub?h("div",{className:"ip-faint",style:{fontSize:"11px",marginTop:"2px"}},sub):null); }
   return h("div",null,
     h("div",{className:"ip-topbar ip-noprint"}, h("div",null,h("div",{className:"ip-h1"},"Central de Operações"),h("div",{className:"ip-sub"},"Visão consolidada da carteira · "+ymLabel(comp)))),
     h("div",{style:{display:"flex",gap:"12px",marginBottom:"14px",flexWrap:"wrap"}},
@@ -2243,7 +2285,7 @@ function Painel(p){
   function copiarLink(){ try{ navigator.clipboard.writeText(execLink); p.flash("Link copiado ✓"); }catch(e){ p.flash(execLink,"ok"); } }
   return h("div",null,
     h(TopBar,{title:"Painel · "+p.clienteNome,sub:"Visão geral do serviço e da conformidade · "+ymLabel(comp),clientes:p.clientesISO,clienteId:p.clienteId,clienteNome:p.clienteNome,onClient:p.setClienteId}),
-    h("div",{className:"grid k4",style:{marginBottom:"18px"}}, cards.map(function(c,i){ return h("div",{key:i,className:"ip-card ip-pad kpi-card lift"}, h("div",{className:"ip-sub"},c.l), h("div",{className:"kpi-big",style:{color:c.c,marginTop:"8px"}},c.v)); })),
+    h("div",{className:"grid k4",style:{marginBottom:"18px"}}, cards.map(function(c,i){ return h("div",{key:i,className:"ip-card ip-pad kpi-card lift"}, h("div",{className:"ip-sub"},c.l), h("div",{className:"kpi-big",style:{color:c.c,marginTop:"8px"}},h(Num,{value:c.v}))); })),
     h("div",{className:"ip-card ip-pad",style:{marginBottom:"18px",borderColor:alertas.length?"var(--ip-warn)":"var(--ip-ok)"}},
       h("h3",{style:{fontSize:"16px",marginBottom:alertas.length?"12px":"0"}}, alertas.length?("⚠ Pendências deste mês · "+alertas.length):"✓ Tudo em dia este mês — nada pendente"),
       alertas.map(function(a,i){ return h("div",{key:i,className:"ck-row"},
@@ -2443,7 +2485,7 @@ function RedeMonitor(p){
     h(TopBar,{title:"Rede — monitor",sub:"Disponibilidade em tempo real · "+p.clienteNome,clientes:p.clientesISO,clienteId:p.clienteId,clienteNome:p.clienteNome,onClient:p.setClienteId,
       right:h("button",{className:"ip-btn ghost sm",onClick:carregar},"↻ Atualizar")}),
     h("div",{className:"ip-card ip-pad",style:{marginBottom:"16px",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:"12px",borderColor:agenteOn?"var(--ip-ok)":"var(--ip-warn)"}},
-      h("div",null, h("div",{className:"ip-sub"},"Disponibilidade média da rede (30 dias)"), h("div",{className:"kpi-big",style:{color:"var(--cli-1,var(--ip-accent))",marginTop:"4px"}}, dispGeral!=null?dispGeral+"%":"—")),
+      h("div",null, h("div",{className:"ip-sub"},"Disponibilidade média da rede (30 dias)"), h("div",{className:"kpi-big",style:{color:"var(--cli-1,var(--ip-accent))",marginTop:"4px"}}, dispGeral!=null?h(Num,{value:dispGeral+"%"}):"—")),
       h("div",{className:"hdr-side"}, h("div",{className:"ip-faint",style:{fontSize:"11px"}},"Agente on-site"), h("div",{style:{fontWeight:600,color:agenteOn?"var(--ip-ok)":"var(--ip-warn)"}}, agenteOn?"● Online":(agente&&agente.ultimo_contato?"○ Sem contato recente":"○ Nunca conectou")), (agente&&agente.ultimo_contato)?h("div",{className:"ip-faint",style:{fontSize:"10px"}},"últ. contato: "+brDate(agente.ultimo_contato)):null)),
     st===null?h("div",{className:"ip-muted"},h("span",{className:"spin"})," Carregando…"):
     (alvos.length?h("div",{className:"grid k3"}, alvos.map(function(a){ var stale=minDesde(a.ultimo)>15; var on=a.up&&!stale;
