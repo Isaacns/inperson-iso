@@ -659,7 +659,7 @@ window.ISO_CONFIG = {
   SUPABASE_URL: "https://emyjzjadmxgbtmxnzazu.supabase.co",
   SUPABASE_KEY: "sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC",
   APP_NOME: "Qualidade ISO",
-  APP_VERSAO: "v1.1.2",
+  APP_VERSAO: "v1.1.3",
   APP_URL: "https://isaacns.github.io/inperson-iso/",
   ADMIN_EMAILS: ["isaacnogueira.ti@gmail.com","isaacn.ti@outlook.com"],
   EMPRESA: { nome:"INPERSON Soluções em Tecnologia", cnpj:"30.715.367/0001-52", contato:"(71) 99168-4231", elaborador:"Isaac Nogueira / INPERSON" }
@@ -1858,7 +1858,7 @@ function AcompPublico(p){
     sb.rpc("acomp_relatorios",{p_token:p.token}).then(function(r){ setRels((r&&!r.error&&r.data)||[]); }).catch(function(){ setRels([]); });
     sb.rpc("acomp_contratos",{p_token:p.token}).then(function(r){ setContratos((r&&!r.error&&r.data)||[]); }).catch(function(){ setContratos([]); });
     sb.rpc("acomp_despesas",{p_token:p.token}).then(function(r){ setDesps((r&&!r.error&&r.data)||[]); }).catch(function(){ setDesps([]); }); }
-  function _fnCall(action,contrato_id,nome,despesa_id,modo){ return fetch(CFG.SUPABASE_URL+"/functions/v1/iso-contrato",{method:"POST",headers:{"Content-Type":"application/json","apikey":CFG.SUPABASE_KEY,"Authorization":"Bearer "+CFG.SUPABASE_KEY},body:JSON.stringify({action:action,token:p.token,contrato_id:contrato_id||null,nome:nome||null,despesa_id:despesa_id||null,modo:modo||"preview"})}).then(function(r){return r.json();}); }
+  function _fnCall(action,contrato_id,nome,arquivo_id,modo){ return fetch(CFG.SUPABASE_URL+"/functions/v1/iso-contrato",{method:"POST",headers:{"Content-Type":"application/json","apikey":CFG.SUPABASE_KEY,"Authorization":"Bearer "+CFG.SUPABASE_KEY},body:JSON.stringify({action:action,token:p.token,contrato_id:contrato_id||null,nome:nome||null,arquivo_id:arquivo_id||null,modo:modo||"preview"})}).then(function(r){return r.json();}); }
   /* arquivos da despesa: bucket privado, link assinado pela Edge Function
      (valida token -> cliente -> despesa publicada). Abre no visor; baixar é opção. */
   function verArqCli(a){ setVisor({nome:a.nome,tipo:a.tipo,url:null,_tipo:"despesa",_id:a.id});
