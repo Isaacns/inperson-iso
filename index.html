@@ -659,7 +659,7 @@ window.ISO_CONFIG = {
   SUPABASE_URL: "https://emyjzjadmxgbtmxnzazu.supabase.co",
   SUPABASE_KEY: "sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC",
   APP_NOME: "Qualidade ISO",
-  APP_VERSAO: "v1.1.1",
+  APP_VERSAO: "v1.1.2",
   APP_URL: "https://isaacns.github.io/inperson-iso/",
   ADMIN_EMAILS: ["isaacnogueira.ti@gmail.com","isaacn.ti@outlook.com"],
   EMPRESA: { nome:"INPERSON Soluções em Tecnologia", cnpj:"30.715.367/0001-52", contato:"(71) 99168-4231", elaborador:"Isaac Nogueira / INPERSON" }
@@ -1533,10 +1533,10 @@ function Clientes(p){
   function abrirArea(c){
     var s=(p.data.share||[]).filter(function(x){return x.cliente_id===c.id;})[0];
     var base=(typeof location!=="undefined"?location.origin:"https://iso.inpersonaltec.com.br");
-    if(s){ window.open(base+"/?c="+(s.slug||s.token),"_blank"); return; }
+    if(s){ window.open(base+"/?c="+s.token,"_blank"); return; }
     sb.from("acomp_share").insert({cliente_id:c.id,titulo:"Acompanhamento — "+c.nome}).select().then(function(r){
       if(r.error){ p.flash("Erro: "+r.error.message,"err"); return; }
-      if(r.data&&r.data[0]){ window.open(base+"/?c="+(r.data[0].slug||r.data[0].token),"_blank"); p.reload(); }
+      if(r.data&&r.data[0]){ window.open(base+"/?c="+r.data[0].token,"_blank"); p.reload(); }
     });
   }
 
@@ -1706,7 +1706,7 @@ function Execucao(p){
   var pct=pctExec(items);
   var nVal=items.filter(function(i){return i.status==="validado";}).length;
   var nCon=items.filter(function(i){return i.status==="concluido"||i.status==="validado";}).length;
-  var link=(typeof location!=="undefined"?location.origin:"https://iso.inpersonaltec.com.br")+"/?c="+(p.shareC?(p.shareC.slug||p.shareC.token):"");
+  var link=(typeof location!=="undefined"?location.origin:"https://iso.inpersonaltec.com.br")+"/?c="+(p.shareC?p.shareC.token:"");
   function copiarLink(){ try{ navigator.clipboard.writeText(link); p.flash("Link copiado ✓"); }catch(e){ p.flash(link,"ok"); } }
 
   return h("div",null,
@@ -2150,7 +2150,7 @@ function RelatorioMensal(p){
     sb.from("iso_relatorios").upsert(payload,{onConflict:"cliente_id,competencia"}).then(function(r){ setSaving(false); if(r.error){p.flash("Erro ao emitir: "+r.error.message,"err");return;} p.flash("Relatório emitido e publicado ao cliente ✓"); p.reload&&p.reload(); }).catch(function(e){ setSaving(false); p.flash("Erro: "+String(e),"err"); });
   }
   function enviarCliente(){
-    var tok=p.shareC&&(p.shareC.slug||p.shareC.token);
+    var tok=p.shareC&&p.shareC.token;
     if(!tok){ p.flash("Gere o link do cliente antes (aba Execução).","err"); return; }
     var url="https://iso.inpersonaltec.com.br/?c="+tok;
     var msg="Olá! O Relatório de Conformidade da infraestrutura ("+ymLabel(comp)+") da "+p.clienteNome+" está disponível. Acompanhe e veja o relatório aqui: "+url+"\\n\\n— INPERSON Soluções em Tecnologia";
@@ -2158,7 +2158,7 @@ function RelatorioMensal(p){
   }
   function enviarEmail(){
     if(!cliEmail){ p.flash("Cadastre o e-mail do cliente na aba Clientes.","err"); return; }
-    var tok=p.shareC&&(p.shareC.slug||p.shareC.token);
+    var tok=p.shareC&&p.shareC.token;
     var link=tok?("https://iso.inpersonaltec.com.br/?c="+tok):"";
     var SIG="https://iso.inpersonaltec.com.br/assets/email-assinatura.jpg";
     var _rw=function(l,v){ return '<tr><td style="padding:9px 12px;border-bottom:1px solid #eef2f7;color:#41566f;font-size:13.5px">'+l+'</td><td style="padding:9px 12px;border-bottom:1px solid #eef2f7;text-align:right;font-weight:600;color:#0d2440;font-size:13.5px">'+v+'</td></tr>'; };
@@ -2267,7 +2267,7 @@ function Painel(p){
   var mes=new Date().getMonth()+1;
   var execItens=p.acompC||[];
   var execPct=pctExec(execItens);
-  var execLink=(typeof location!=="undefined"?location.origin:"https://iso.inpersonaltec.com.br")+"/?c="+(p.shareC?(p.shareC.slug||p.shareC.token):"");
+  var execLink=(typeof location!=="undefined"?location.origin:"https://iso.inpersonaltec.com.br")+"/?c="+(p.shareC?p.shareC.token:"");
   var _hd=function(iso){ if(!iso) return 0; return (Date.now()-new Date(iso).getTime())/3600000; };
   var chAbertos=(p.chamadosC||[]).filter(function(c){ return c.status==="aberto"||c.status==="andamento"; });
   var chSla=chAbertos.filter(function(c){ return _hd(c.aberto_em)>(c.sla_horas||24); });
